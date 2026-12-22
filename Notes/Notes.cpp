@@ -1,5 +1,6 @@
 ﻿#define WIN32_LEAN_AND_MEAN
 #include "Notes.h"
+#include <algorithm>
 #include <windows.h>
 #include <tchar.h>
 #include <string.h>
@@ -41,7 +42,12 @@ constexpr int ID_DROPDOWN_MENU_EDIT_REPLACE_ALL_BUTTON = 12010;
 constexpr int ID_DROPDOWN_MENU_EDIT_GOTO_BUTTON = 12011;
 constexpr int ID_DROPDOWN_MENU_EDIT_TIME_DATE_BUTTON = 12012;
 
-constexpr int ID_EDIT_TEXTBOX = 10003;
+// Definicja identyfikatorów dla przyciska 'options' i jego rozwijanego menu
+constexpr int ID_DROPDOWN_MENU_OPTIONS_BUTTON = 10003;
+constexpr int ID_DROPDOWN_MENU_OPTIONS_INFO_BUTTON = 13001;
+constexpr int ID_DROPDOWN_MENU_OPTIONS_SETTINGS_BUTTON = 13002;
+
+constexpr int ID_EDIT_TEXTBOX = 10004;
 
 wchar_t filename[MAX_PATH]{};
 OPENFILENAMEW ofn{};
@@ -49,9 +55,10 @@ OPENFILENAMEW ofn{};
 void LayoutControls(HWND hWnd, int width, int height) {
 	HWND hBtnFiles = GetDlgItem(hWnd, ID_DROPDOWN_MENU_FILES_BUTTON);
 	HWND hBtnEdit = GetDlgItem(hWnd, ID_DROPDOWN_MENU_EDIT_BUTTON);
+	HWND hBtnOptions = GetDlgItem(hWnd, ID_DROPDOWN_MENU_OPTIONS_BUTTON);
 	HWND hEdit = GetDlgItem(hWnd, ID_EDIT_TEXTBOX);
 
-	if (!hBtnFiles || !hBtnEdit || !hEdit) {
+	if (!hBtnFiles || !hBtnEdit || !hBtnOptions || !hEdit) {
 		return;
 	}
 
@@ -63,7 +70,7 @@ void LayoutControls(HWND hWnd, int width, int height) {
 	int editWidth = max(0, width - margin * 2);
 	int editHeight = max(0, height - margin * 2 - buttonHeight - gap);
 
-	HDWP hDwp = BeginDeferWindowPos(3);
+	HDWP hDwp = BeginDeferWindowPos(4);
 	if (hDwp) {
 		hDwp = DeferWindowPos(hDwp, hBtnFiles, nullptr,
 			margin, margin, buttonWidth, buttonHeight,
@@ -74,11 +81,15 @@ void LayoutControls(HWND hWnd, int width, int height) {
 		hDwp = DeferWindowPos(hDwp, hEdit, nullptr,
 			margin, margin + buttonHeight + gap, editWidth, editHeight,
 			SWP_NOZORDER | SWP_NOACTIVATE);
+		hDwp = DeferWindowPos(hDwp, hBtnOptions, nullptr,
+			margin + buttonWidth * 2 + gap * 2, margin, buttonWidth + 10, buttonHeight,
+			SWP_NOZORDER | SWP_NOACTIVATE);
 		EndDeferWindowPos(hDwp);
 	}
 	else {
 		MoveWindow(hBtnFiles, margin, margin, buttonWidth, buttonHeight, TRUE);
 		MoveWindow(hBtnEdit, margin + buttonWidth + gap, margin, buttonWidth, buttonHeight, TRUE);
+		MoveWindow(hBtnOptions, margin + buttonWidth * 2 + gap * 2, margin, buttonWidth + 10, buttonHeight, TRUE);
 		MoveWindow(hEdit, margin, margin + buttonHeight + gap, editWidth, editHeight, TRUE);
 	}
 }
@@ -178,8 +189,16 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				hWnd, (HMENU)ID_DROPDOWN_MENU_EDIT_BUTTON, GetModuleHandleW(nullptr), nullptr
 			);
 			CreateWindowExW(
-				0, L"EDIT", L"",
-				WS_CHILD | WS_VISIBLE | ES_MULTILINE | WS_BORDER | ES_AUTOVSCROLL | ES_AUTOHSCROLL,
+				0, L"BUTTON", L"Setup ▾",
+				WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+				110, 0, 65, 20,
+				hWnd, (HMENU)ID_DROPDOWN_MENU_OPTIONS_BUTTON, GetModuleHandleW(nullptr), nullptr
+			);
+			CreateWindowExW(
+				WS_EX_CLIENTEDGE,
+				L"EDIT", L"",
+				WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL |
+				ES_WANTRETURN | WS_VSCROLL | WS_HSCROLL,
 				0, 21, 730, 400,
 				hWnd, (HMENU)ID_EDIT_TEXTBOX, hInst, nullptr
 			);
@@ -229,7 +248,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 				if (cmd == ID_DROPDOWN_MENU_FILES_OPEN_BUTTON) {
 					if (GetOpenFileNameW(&ofn)) {
-						ReadFile(filename);
+						ReadFileFromPath(filename);
 					}
 				}
 				if (cmd == ID_DROPDOWN_MENU_FILES_NEW_TAB_BUTTON) {}
@@ -294,7 +313,30 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				if (cmd == ID_DROPDOWN_MENU_EDIT_GOTO_BUTTON) {}
 				if (cmd == ID_DROPDOWN_MENU_EDIT_TIME_DATE_BUTTON) {}
 			}
-			
+			if (LOWORD(wParam) == ID_DROPDOWN_MENU_OPTIONS_BUTTON && HIWORD(wParam) == BN_CLICKED) {
+				HWND hBtn = (HWND)lParam;
+				RECT rc;
+				GetWindowRect(hBtn, &rc);
+
+				HMENU hMenu = CreatePopupMenu();
+				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_OPTIONS_INFO_BUTTON, L"Info");
+				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_OPTIONS_SETTINGS_BUTTON, L"Settings");
+
+				SetForegroundWindow(hWnd);
+				UINT cmd = TrackPopupMenuEx(
+					hMenu,
+					TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD,
+					rc.left, rc.bottom,
+					hWnd, nullptr
+				);
+				PostMessageW(hWnd, WM_NULL, 0, 0);
+				DestroyMenu(hMenu);
+
+				if (cmd == ID_DROPDOWN_MENU_OPTIONS_INFO_BUTTON) {
+					MessageBoxW(hWnd, L"Notes Application\nVersion 0.0.2\nDeveloped by 0x5346", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_OPTIONS_SETTINGS_BUTTON) {}
+			}
 			break;
 		}
 
@@ -359,32 +401,68 @@ void SaveFile(const wchar_t* path) {
 	}
 }
 
-void ReadFile(const wchar_t* path) {
+void ReadFileFromPath(const wchar_t* path) {
 	HANDLE file = CreateFileW(
 		path,
 		GENERIC_READ,
-		0,
-		NULL,
+		FILE_SHARE_READ,
+		nullptr,
 		OPEN_EXISTING,
 		FILE_ATTRIBUTE_NORMAL,
-		NULL
+		nullptr
 	);
+
 	if (file == INVALID_HANDLE_VALUE) {
 		MessageBoxW(GetActiveWindow(), L"Unable to open the file for reading.", L"Error", MB_ICONERROR);
 		return;
 	}
 
-	wchar_t buffer[TextBufferSize]{};
+	LARGE_INTEGER fileSize{};
+
+	if (!GetFileSizeEx(file, &fileSize)) {
+		CloseHandle(file);
+		MessageBoxW(GetActiveWindow(), L"Unable to get the file size.", L"Error", MB_ICONERROR);
+		return;
+	}
+
+	if (fileSize.QuadPart < 0 ||
+		fileSize.QuadPart > MAXDWORD ||
+		fileSize.QuadPart % sizeof(wchar_t) != 0) {
+
+		CloseHandle(file);
+		MessageBoxW(GetActiveWindow(), L"Invalid or unsupported file size.", L"Error", MB_ICONERROR);
+		return;
+	}
+
+	size_t charCount = static_cast<size_t>(
+		fileSize.QuadPart / sizeof(wchar_t)
+		);
+
+	std::vector<wchar_t> buffer(charCount + 1, L'\0');
+
 	DWORD bytesRead = 0;
-	BOOL succeeded = ::ReadFile(file, buffer, sizeof(buffer) - sizeof(wchar_t), &bytesRead, NULL);
+
+	BOOL succeeded = ReadFile(
+		file,
+		buffer.data(),
+		static_cast<DWORD>(fileSize.QuadPart),
+		&bytesRead,
+		nullptr
+	);
+
 	CloseHandle(file);
-	if (!succeeded) {
-		MessageBoxW(GetActiveWindow(), L"Unable to read the file.", L"Error", MB_ICONERROR);
+
+	if (!succeeded || bytesRead != fileSize.QuadPart) {
+		MessageBoxW(GetActiveWindow(), L"Unable to read the entire file.", L"Error", MB_ICONERROR);
 		return;
 	}
 
 	buffer[bytesRead / sizeof(wchar_t)] = L'\0';
-	SetWindowTextW(GetDlgItem(GetActiveWindow(), ID_EDIT_TEXTBOX), buffer);
+
+	SetWindowTextW(
+		GetDlgItem(GetActiveWindow(), ID_EDIT_TEXTBOX),
+		buffer.data()
+	);
 }
 
 void SetOpenFileParams(HWND hWnd) {
@@ -392,10 +470,11 @@ void SetOpenFileParams(HWND hWnd) {
 	ofn.lStructSize = sizeof(ofn);
 	ofn.hwndOwner = hWnd;
 	ofn.lpstrFile = filename;
-	ofn.nMaxFile = sizeof(filename);
+	ofn.nMaxFile = static_cast<DWORD>(size(filename));
 	ofn.lpstrFilter = L"Text files (*.txt)\0*.txt\0" L"Markdown (*.md)\0*.md\0";
 	ofn.lpstrFileTitle = NULL;
 	ofn.nMaxFileTitle = 0;
 	ofn.lpstrInitialDir = NULL;
 	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
 }
+

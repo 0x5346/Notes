@@ -5,11 +5,13 @@
 #include <cstddef>
 #include <Windows.h>
 #include <commdlg.h>
+#include <stdexcept>
+#include <vector>
 
-inline constexpr std::size_t TextBufferSize = 1024;
+inline size_t TextBufferSize = 1;
 
 void SaveFile(const wchar_t* filePath);
-void ReadFile(const wchar_t* filePath);
+void ReadFileFromPath(const wchar_t* filePath);
 void SetOpenFileParams(HWND hWnd);
 
 
