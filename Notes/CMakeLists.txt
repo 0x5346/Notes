@@ -3,7 +3,7 @@
 #
 
 # Dodaj źródło do pliku wykonywalnego tego projektu.
-add_executable (Notes WIN32 "Notes.cpp" "Notes.h")
+add_executable (Notes WIN32 "Notes.cpp" "Notes.h"    )
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET Notes PROPERTY CXX_STANDARD 20)

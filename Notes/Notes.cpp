@@ -11,6 +11,7 @@
 #include <winuser.h>
 #include <string>
 #include <commdlg.h>
+#include <vector>
 
 
 using namespace std;
@@ -51,6 +52,8 @@ constexpr int ID_EDIT_TEXTBOX = 10004;
 
 wchar_t filename[MAX_PATH]{};
 OPENFILENAMEW ofn{};
+
+bool isFileOpen = false;
 
 void LayoutControls(HWND hWnd, int width, int height) {
 	HWND hBtnFiles = GetDlgItem(hWnd, ID_DROPDOWN_MENU_FILES_BUTTON);
@@ -171,6 +174,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	PAINTSTRUCT ps;
 	HDC hdc;
 
+	// Rejestracja skrótów klawiszowych
+	RegisterHotKey(hWnd, 1001, MOD_CONTROL | MOD_SHIFT, 'S');
+	RegisterHotKey(hWnd, 1002, MOD_CONTROL, 'S');
+	RegisterHotKey(hWnd, 1003, MOD_CONTROL | MOD_SHIFT, 'O');
+	RegisterHotKey(hWnd, 1004, MOD_CONTROL, 'Q');
+
 	switch (message)
 	{
 
@@ -249,12 +258,19 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				if (cmd == ID_DROPDOWN_MENU_FILES_OPEN_BUTTON) {
 					if (GetOpenFileNameW(&ofn)) {
 						ReadFileFromPath(filename);
+						isFileOpen = true;
 					}
 				}
 				if (cmd == ID_DROPDOWN_MENU_FILES_NEW_TAB_BUTTON) {}
 				if (cmd == ID_DROPDOWN_MENU_FILES_NEW_WINDOW_BUTTON) {}
 				if (cmd == ID_DROPDOWN_MENU_FILES_SAVE_BUTTON) {
-					if(GetSaveFileNameW(&ofn)) {
+					if (!isFileOpen) {
+						if (GetSaveFileNameW(&ofn)) {
+							SaveFile(filename);
+							isFileOpen = true;
+						}
+					}
+					else {
 						SaveFile(filename);
 					}
 				}
@@ -265,7 +281,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				}
 				if (cmd == ID_DROPDOWN_MENU_FILES_SAVE_ALL_BUTTON) {}
 				if (cmd == ID_DROPDOWN_MENU_FILES_CLOSE_TAB_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_FILES_CLOSE_WINDOW_BUTTON) {}
+				if (cmd == ID_DROPDOWN_MENU_FILES_CLOSE_WINDOW_BUTTON) {
+					PostQuitMessage(0);
+				}
 				if (cmd == ID_DROPDOWN_MENU_FILES_EXIT_BUTTON) {
 					PostQuitMessage(0);
 				}
@@ -333,10 +351,41 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				DestroyMenu(hMenu);
 
 				if (cmd == ID_DROPDOWN_MENU_OPTIONS_INFO_BUTTON) {
-					MessageBoxW(hWnd, L"Notes Application\nVersion 0.0.2\nDeveloped by 0x5346", L"Info", MB_OK | MB_ICONINFORMATION);
+					MessageBoxW(hWnd, L"Notes Application\nVersion 0.0.3\nDeveloped by 0x5346", L"Info", MB_OK | MB_ICONINFORMATION);
 				}
 				if (cmd == ID_DROPDOWN_MENU_OPTIONS_SETTINGS_BUTTON) {}
 			}
+			break;
+		}
+
+		case WM_HOTKEY: {
+			if (wParam == 1001) {
+				if (GetSaveFileNameW(&ofn)) {
+					SaveFile(filename);
+					isFileOpen = true;
+				}
+			}
+			else if (wParam == 1002) {
+				if (!isFileOpen) {
+					if (GetSaveFileNameW(&ofn)) {
+						SaveFile(filename);
+						isFileOpen = true;
+					}
+				}
+				else {
+					SaveFile(filename);
+				}
+			}
+			else if (wParam == 1003) {
+				if (GetOpenFileNameW(&ofn)) {
+					ReadFileFromPath(filename);
+					isFileOpen = true;
+				}
+			}
+			else if (wParam == 1004) {
+				PostQuitMessage(0);
+			}
+			return 0;
 			break;
 		}
 
@@ -382,6 +431,7 @@ void SaveFile(const wchar_t* path) {
 		CREATE_ALWAYS,
 		FILE_ATTRIBUTE_NORMAL,
 		NULL);
+
 	if (file == INVALID_HANDLE_VALUE) {
 		MessageBoxW(GetActiveWindow(), L"Unable to open the file for writing.", L"Error", MB_ICONERROR);
 		return;
@@ -399,6 +449,8 @@ void SaveFile(const wchar_t* path) {
 	if (!succeeded || bytesWritten != bytesToWrite) {
 		MessageBoxW(GetActiveWindow(), L"Unable to write the file.", L"Error", MB_ICONERROR);
 	}
+	
+	return;
 }
 
 void ReadFileFromPath(const wchar_t* path) {
