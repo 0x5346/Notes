@@ -53,6 +53,8 @@ constexpr int ID_EDIT_TEXTBOX = 10004;
 wchar_t filename[MAX_PATH]{};
 OPENFILENAMEW ofn{};
 
+vector<wchar_t> filenames;
+
 bool isFileOpen = false;
 
 void LayoutControls(HWND hWnd, int width, int height) {
@@ -243,6 +245,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_FILES_CLOSE_TAB_BUTTON, L"Close Tab");
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_FILES_CLOSE_WINDOW_BUTTON, L"Close Window");
+				AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_FILES_EXIT_BUTTON, L"Exit");
 
 				SetForegroundWindow(hWnd);
@@ -261,8 +264,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						isFileOpen = true;
 					}
 				}
-				if (cmd == ID_DROPDOWN_MENU_FILES_NEW_TAB_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_FILES_NEW_WINDOW_BUTTON) {}
+				if (cmd == ID_DROPDOWN_MENU_FILES_NEW_TAB_BUTTON) {
+					MessageBoxW(hWnd, L"New Tab functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_FILES_NEW_WINDOW_BUTTON) {
+					OpenNewWindow();
+				}
 				if (cmd == ID_DROPDOWN_MENU_FILES_SAVE_BUTTON) {
 					if (!isFileOpen) {
 						if (GetSaveFileNameW(&ofn)) {
@@ -279,8 +286,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 						SaveFile(filename);
 					}
 				}
-				if (cmd == ID_DROPDOWN_MENU_FILES_SAVE_ALL_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_FILES_CLOSE_TAB_BUTTON) {}
+				if (cmd == ID_DROPDOWN_MENU_FILES_SAVE_ALL_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_FILES_CLOSE_TAB_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
 				if (cmd == ID_DROPDOWN_MENU_FILES_CLOSE_WINDOW_BUTTON) {
 					PostQuitMessage(0);
 				}
@@ -300,6 +311,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_EDIT_PASTE_BUTTON, L"Paste");
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_EDIT_CUT_BUTTON, L"Cut");
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_EDIT_COPY_BUTTON, L"Copy");
+				AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_EDIT_SELECT_ALL_BUTTON, L"Select All");
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_EDIT_DEL_BUTTON, L"Del");
 				AppendMenuW(hMenu, MF_STRING, ID_DROPDOWN_MENU_EDIT_FIND_BUTTON, L"Find");
@@ -318,18 +330,42 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				PostMessageW(hWnd, WM_NULL, 0, 0);
 				DestroyMenu(hMenu);
 
-				if (cmd == ID_DROPDOWN_MENU_EDIT_UNDO_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_REDO_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_PASTE_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_CUT_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_COPY_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_SELECT_ALL_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_DEL_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_FIND_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_REPLACE_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_REPLACE_ALL_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_GOTO_BUTTON) {}
-				if (cmd == ID_DROPDOWN_MENU_EDIT_TIME_DATE_BUTTON) {}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_UNDO_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_REDO_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_PASTE_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_CUT_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_COPY_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_SELECT_ALL_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_DEL_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_FIND_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_REPLACE_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_REPLACE_ALL_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_GOTO_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
+				if (cmd == ID_DROPDOWN_MENU_EDIT_TIME_DATE_BUTTON) {
+					MessageBoxW(hWnd, L"Functionality is not implemented yet.", L"Info", MB_OK | MB_ICONINFORMATION);
+				}
 			}
 			if (LOWORD(wParam) == ID_DROPDOWN_MENU_OPTIONS_BUTTON && HIWORD(wParam) == BN_CLICKED) {
 				HWND hBtn = (HWND)lParam;
@@ -351,7 +387,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 				DestroyMenu(hMenu);
 
 				if (cmd == ID_DROPDOWN_MENU_OPTIONS_INFO_BUTTON) {
-					MessageBoxW(hWnd, L"Notes Application\nVersion 0.0.3\nDeveloped by 0x5346", L"Info", MB_OK | MB_ICONINFORMATION);
+					MessageBoxW(hWnd, L"Notes Application\nVersion 0.0.4\nDeveloped by 0x5346", L"Info", MB_OK | MB_ICONINFORMATION);
 				}
 				if (cmd == ID_DROPDOWN_MENU_OPTIONS_SETTINGS_BUTTON) {}
 			}
@@ -517,13 +553,57 @@ void ReadFileFromPath(const wchar_t* path) {
 	);
 }
 
+void OpenNewWindow() {
+	STARTUPINFOW si{};
+	si.cb = sizeof(si);
+
+	PROCESS_INFORMATION pi{};
+
+	wchar_t exePath[MAX_PATH]{};
+	GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+
+	BOOL succeeded = CreateProcessW(
+		exePath,        
+		nullptr,
+		nullptr,
+		nullptr,
+		FALSE,
+		0,
+		nullptr,
+		nullptr,
+		&si,
+		&pi
+	);
+
+	if (!succeeded) {
+		MessageBoxW(
+			GetForegroundWindow(),
+			L"Unable to open a new window.",
+			L"Error",
+			MB_ICONERROR | MB_OK
+		);
+		return;
+	}
+
+	CloseHandle(pi.hThread);
+	CloseHandle(pi.hProcess);
+}
+
 void SetOpenFileParams(HWND hWnd) {
 	ZeroMemory(&ofn, sizeof(ofn));
 	ofn.lStructSize = sizeof(ofn);
 	ofn.hwndOwner = hWnd;
 	ofn.lpstrFile = filename;
 	ofn.nMaxFile = static_cast<DWORD>(size(filename));
-	ofn.lpstrFilter = L"Text files (*.txt)\0*.txt\0" L"Markdown (*.md)\0*.md\0";
+	ofn.lpstrFilter = L"Text files (*.txt)\0*.txt\0" 
+					    L"Markdown (*.md)\0*.md\0" 
+					    L"JavaScript (*.js)\0*.js\0" 
+						L"HTML (*.html)\0*.html\0" 
+						L"CSS (*.css)\0*.css\0"
+						L"Assembly (*.asm)\0*.asm\0"
+						L"PowerShell (*.ps1)\0*.ps1\0"
+						L"C# (*.cs)\0*.cs\0"
+						L"VisualBasic (*.vb)\0*.vb\0";
 	ofn.lpstrFileTitle = NULL;
 	ofn.nMaxFileTitle = 0;
 	ofn.lpstrInitialDir = NULL;

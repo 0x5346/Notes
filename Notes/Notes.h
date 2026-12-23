@@ -13,6 +13,7 @@ inline size_t TextBufferSize = 1;
 void SaveFile(const wchar_t* filePath);
 void ReadFileFromPath(const wchar_t* filePath);
 void SetOpenFileParams(HWND hWnd);
+void OpenNewWindow();
 
 
 
