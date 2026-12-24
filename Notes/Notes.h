@@ -7,15 +7,19 @@
 #include <commdlg.h>
 #include <stdexcept>
 #include <vector>
+#include <string>
+#include <deque>
 
-inline size_t TextBufferSize = 1;
+using namespace std;
+
 
 void SaveFile(const wchar_t* filePath);
-void ReadFileFromPath(const wchar_t* filePath);
+void ReadFileFromPath(HWND hWnd, const wchar_t* filePath);
 void SetOpenFileParams(HWND hWnd);
 void OpenNewWindow();
 
-
+void Redo(HWND hWnd);
+void Undo(HWND hWnd);
 
 extern wchar_t filename[MAX_PATH];
 extern OPENFILENAMEW ofn;
